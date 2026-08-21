@@ -6,7 +6,7 @@ import { Badge } from '../../components/ui/badge';
 import { Skeleton } from '../../components/ui/skeleton';
 import { notificationService } from '../../services';
 import { useToast } from '../../components/ui/toast';
-import { Bell, CheckCheck, AlertCircle, CheckCircle, Info, AlertTriangle, ExternalLink } from 'lucide-react';
+import { Bell, CheckCheck, AlertCircle, CheckCircle, Info, AlertTriangle, ExternalLink, TrendingUp } from 'lucide-react';
 
 const notificationIcons = {
   investment_submitted: Info,
