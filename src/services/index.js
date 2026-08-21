@@ -562,8 +562,26 @@ export const adminService = {
     });
   },
 
-  createProject: async (data) => {
-    return mutateDB((db) => {
+  getProjects: async (params = {}) => {
+    await delay();
+    const db = loadDB();
+    let projects = db.projects;
+    if (params.status) projects = projects.filter((p) => p.status === params.status);
+    if (params.category) projects = projects.filter((p) => p.category === params.category);
+    if (params.search) {
+      const s = params.search.toLowerCase();
+      projects = projects.filter((p) => p.name.toLowerCase().includes(s));
+    }
+    const enriched = projects.map((p) => ({
+      ...p,
+      fundingPercentage: p.requiredFunding
+        ? Math.min(100, (p.amountFunded / p.requiredFunding) * 100)
+        : 0,
+    }));
+    const { items, pagination } = paginate(enriched, params.page, params.limit);
+    return { data: { projects: items, pagination } };
+  },
+  createProject: async (data) => {    return mutateDB((db) => {
       requireAdmin();
       const project = {
         _id: uid('proj'),
@@ -654,7 +672,13 @@ export const adminService = {
     await delay();
     requireAdmin();
     const db = loadDB();
-    let investments = db.investments.map((i) => withProject(i, db));
+    let investments = db.investments.map((i) => {
+      const investor = db.users.find((u) => u._id === i.userId);
+      return {
+        ...withProject(i, db),
+        investor: investor ? publicUser(investor) : null,
+      };
+    });
     if (params.status) investments = investments.filter((i) => i.status === params.status);
     if (params.search) {
       const s = params.search.toLowerCase();
@@ -732,10 +756,11 @@ export const adminService = {
     const db = loadDB();
     let kyc = db.kycSubmissions;
     if (params.status) kyc = kyc.filter((k) => k.status === params.status);
-    const enriched = kyc.map((k) => ({
-      ...k,
-      user: publicUser(db.users.find((u) => u._id === k.userId)) || null,
-    }));
+    const enriched = kyc.map((k) => {
+      const u = db.users.find((x) => x._id === k.userId);
+      const pub = u ? publicUser(u) : null;
+      return { ...k, user: pub, investor: pub };
+    });
     const { items, pagination } = paginate(enriched, params.page, params.limit);
     return { data: { kyc: items, pagination } };
   },
@@ -822,6 +847,26 @@ export const adminService = {
       Object.assign(ret, data);
       return { data: ret };
     });
+  },
+  getReturns: async (params = {}) => {
+    await delay();
+    requireAdmin();
+    const db = loadDB();
+    const enriched = db.returns.map((r) => {
+      const inv = db.investments.find((i) => i._id === r.investmentId);
+      const user = db.users.find((u) => u._id === r.userId);
+      const project = db.projects.find((p) => p._id === (inv ? inv.projectId : null));
+      return {
+        ...r,
+        project: project ? { name: project.name } : { name: r.projectName || '—' },
+        investor: user ? { name: user.name, email: user.email } : null,
+        shares: inv ? inv.amount : null,
+        projectedReturn: inv ? inv.projectedReturnAmount : r.amount,
+        actualReturn: r.distributedAt ? r.amount : null,
+        status: r.status || (r.distributedAt ? 'distributed' : 'pending'),
+      };
+    });
+    return { data: { returns: enriched } };
   },
   markReturnDistributed: async (id) => {
     return mutateDB((db) => {
