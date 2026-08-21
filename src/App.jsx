@@ -69,20 +69,19 @@ function App() {
 
               {/* Investor Routes */}
               <Route
-                path="/dashboard"
                 element={
                   <InvestorRoute>
                     <InvestorLayout />
                   </InvestorRoute>
                 }
               >
-                <Route index element={<Dashboard />} />
-                <Route path="investments" element={<Investments />} />
-                <Route path="investments/:id" element={<InvestmentDetails />} />
-                <Route path="invest" element={<InvestmentFlow />} />
-                <Route path="documents" element={<Documents />} />
-                <Route path="notifications" element={<Notifications />} />
-                <Route path="profile" element={<Profile />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/investments" element={<Investments />} />
+                <Route path="/investments/:id" element={<InvestmentDetails />} />
+                <Route path="/invest" element={<InvestmentFlow />} />
+                <Route path="/documents" element={<Documents />} />
+                <Route path="/notifications" element={<Notifications />} />
+                <Route path="/profile" element={<Profile />} />
               </Route>
 
               {/* Admin Routes */}

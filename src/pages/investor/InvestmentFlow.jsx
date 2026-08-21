@@ -92,7 +92,9 @@ export default function InvestmentFlow() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(`/login?redirect=/invest?projectId=${projectId || ''}`);
+      navigate(`/login?redirect=${encodeURIComponent(`/invest?projectId=${projectId || ''}`)}`, {
+        replace: true,
+      });
     }
   }, [isAuthenticated, navigate, projectId]);
 

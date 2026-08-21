@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +24,7 @@ export default function Login() {
   const { success } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
 
   const {
     register,
@@ -33,7 +34,11 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
   });
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  const from =
+    searchParams.get('redirect') ||
+    (location.state?.from?.pathname
+      ? `${location.state.from.pathname}${location.state.from.search || ''}`
+      : '/dashboard');
 
   const onSubmit = async (data) => {
     try {
