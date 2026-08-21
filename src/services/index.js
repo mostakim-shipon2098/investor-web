@@ -31,6 +31,9 @@ const requireUser = () => {
   if (!user) fail('Please log in to continue.', 401);
   const db = loadDB();
   const fresh = db.users.find((u) => u._id === user._id);
+  if (fresh && fresh.status === 'blocked') {
+    fail('আপনার একাউন্ট ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।', 403);
+  }
   return fresh || user;
 };
 
@@ -77,6 +80,9 @@ export const authService = {
     );
     if (!user || user.password !== credentials.password) {
       fail('Invalid email or password.', 401);
+    }
+    if (user.status === 'blocked') {
+      fail('আপনার একাউন্ট ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।', 403);
     }
     return { data: { token: `demo-token-${user._id}`, user: publicUser(user) } };
   },
@@ -485,6 +491,19 @@ export const notificationService = {
   },
 };
 
+// ---------------- Document Service (investor) ----------------
+export const documentService = {
+  getMyDocuments: async () => {
+    await delay();
+    const db = loadDB();
+    const user = requireUser();
+    const documents = (db.documents || [])
+      .filter((d) => d.userId === user._id)
+      .sort((a, b) => (b.sentAt || '').localeCompare(a.sentAt || ''));
+    return { data: { documents } };
+  },
+};
+
 // ---------------- Admin Service ----------------
 const toCsv = (columns, rows) => {
   const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -547,6 +566,98 @@ export const adminService = {
         investments: db.investments.filter((i) => i.userId === id),
       },
     };
+  },
+  createInvestor: async (data) => {
+    return mutateDB((db) => {
+      requireAdmin();
+      if (!data.name || !data.email || !data.phone) {
+        fail('Name, email and phone are required.');
+      }
+      if (db.users.some((u) => u.email.toLowerCase() === data.email.toLowerCase())) {
+        fail('An account with this email already exists.');
+      }
+      const user = {
+        _id: uid('user'),
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        password: data.password || 'investor123',
+        emergencyContact: data.emergencyContact || '',
+        profession: data.profession || '',
+        nidNumber: data.nidNumber || '',
+        address: data.address || '',
+        role: 'investor',
+        status: 'active',
+        kycStatus: data.kycStatus || 'not_submitted',
+        createdBy: 'admin',
+        createdAt: new Date().toISOString(),
+      };
+      db.users.push(user);
+      addNotification(
+        db,
+        user._id,
+        'account_created',
+        'Welcome to Abdul Qadir Investments',
+        'অ্যাডমিন আপনার একাউন্ট তৈরি করেছে। এখন আপনি লগইন করতে পারবেন।'
+      );
+      return { data: publicUser(user) };
+    });
+  },
+  setInvestorStatus: async (id, status) => {
+    return mutateDB((db) => {
+      requireAdmin();
+      const user = db.users.find((u) => u._id === id);
+      if (!user) fail('Investor not found.', 404);
+      if (user.role === 'admin') fail('Cannot change status of an admin account.');
+      user.status = status === 'blocked' ? 'blocked' : 'active';
+      if (user.status === 'blocked') {
+        addNotification(
+          db,
+          user._id,
+          'account_blocked',
+          'একাউন্ট ব্লক হয়েছে',
+          'আপনার একাউন্ট অ্যাডমিন দ্বারা ব্লক করা হয়েছে।'
+        );
+      } else {
+        addNotification(
+          db,
+          user._id,
+          'account_unblocked',
+          'একাউন্ট আনব্লক হয়েছে',
+          'আপনার একাউন্ট পুনরায় চালু করা হয়েছে।'
+        );
+      }
+      return { data: publicUser(user) };
+    });
+  },
+  sendDocument: async (userId, payload) => {
+    return mutateDB((db) => {
+      requireAdmin();
+      const user = db.users.find((u) => u._id === userId);
+      if (!user) fail('Investor not found.', 404);
+      if (!payload.title) fail('Document title is required.');
+      if (!payload.dataUrl) fail('Please attach a file.');
+      const doc = {
+        _id: uid('doc'),
+        userId,
+        title: payload.title,
+        note: payload.note || '',
+        fileName: payload.fileName || 'document',
+        fileType: payload.fileType || '',
+        dataUrl: payload.dataUrl,
+        sentBy: 'admin',
+        sentAt: new Date().toISOString(),
+      };
+      db.documents.push(doc);
+      addNotification(
+        db,
+        userId,
+        'document_received',
+        'নতুন ডকুমেন্ট পেয়েছেন',
+        `অ্যাডমিন আপনাকে "${doc.title}" ডকুমেন্ট পাঠিয়েছে। Documents পেজে দেখুন।`
+      );
+      return { data: doc };
+    });
   },
   updateInvestor: async (id, data) => {
     return mutateDB((db) => {

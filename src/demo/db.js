@@ -1,4 +1,4 @@
-const DB_KEY = 'aqi_demo_db_v2';
+const DB_KEY = 'aqi_demo_db_v3';
 
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -261,6 +261,7 @@ export const loadDB = () => {
         Array.isArray(parsed.projects) &&
         Array.isArray(parsed.investments) &&
         Array.isArray(parsed.notifications) &&
+        Array.isArray(parsed.documents || []) &&
         parsed.settings &&
         Array.isArray(parsed.settings.paymentMethods);
       if (valid) return parsed;
@@ -275,6 +276,7 @@ export const loadDB = () => {
     kycSubmissions: [],
     returns: seedReturns(),
     notifications: seedNotifications(),
+    documents: [],
     settings: { paymentMethods: seedPaymentMethods(), siteInfo: {} },
   };
   saveDB(fresh);

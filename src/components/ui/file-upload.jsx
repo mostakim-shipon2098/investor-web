@@ -18,9 +18,22 @@ function FileUpload({ onChange, accept, maxSize, className, ...props }) {
   };
 
   const validateFile = (file) => {
-    if (accept && !file.type.match(accept)) {
-      setError(`Invalid file type. Accepted: ${accept}`);
-      return false;
+    if (accept) {
+      const allowed = accept
+        .split(",")
+        .map((a) => a.trim().toLowerCase())
+        .filter(Boolean);
+      const fileType = (file.type || "").toLowerCase();
+      const fileName = (file.name || "").toLowerCase();
+      const ok = allowed.some((a) => {
+        if (a.startsWith(".")) return fileName.endsWith(a);
+        if (a.endsWith("/*")) return fileType.startsWith(a.slice(0, -1));
+        return fileType === a;
+      });
+      if (!ok) {
+        setError(`Invalid file type (${file.type || "unknown"}). Accepted: ${accept}`);
+        return false;
+      }
     }
     if (maxSize && file.size > maxSize) {
       setError(`File too large. Max size: ${maxSize / 1024 / 1024}MB`);
