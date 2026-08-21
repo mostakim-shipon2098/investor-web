@@ -515,6 +515,9 @@ export const adminService = {
     requireAdmin();
     const db = loadDB();
     let investors = db.users.filter((u) => u.role === 'investor');
+    if (params.kycStatus) {
+      investors = investors.filter((u) => (u.kycStatus || 'not_submitted') === params.kycStatus);
+    }
     if (params.search) {
       const s = params.search.toLowerCase();
       investors = investors.filter(

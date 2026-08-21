@@ -254,7 +254,7 @@ export default function AdminInvestors() {
               </div>
               <div>
                 <p className="text-sm text-gray-500">NID</p>
-                <p className="font-medium">{selectedInvestor.nid || 'N/A'}</p>
+                <p className="font-medium">{selectedInvestor.nidNumber || selectedInvestor.nid || 'N/A'}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-500">Address</p>

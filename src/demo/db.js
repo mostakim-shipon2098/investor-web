@@ -1,4 +1,4 @@
-const DB_KEY = 'aqi_demo_db_v1';
+const DB_KEY = 'aqi_demo_db_v2';
 
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
 
