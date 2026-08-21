@@ -19,7 +19,6 @@ export default function AdminInvestors() {
   const [kycStatus, setKycStatus] = useState('');
   const [selectedInvestor, setSelectedInvestor] = useState(null);
   const [showViewModal, setShowViewModal] = useState(false);
-  const queryClient = useQueryClient();
   const { success, error: toastError } = useToast();
 
   const { data, isLoading, error } = useQuery({
