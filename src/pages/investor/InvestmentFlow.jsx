@@ -6,16 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
-import { Progress } from '../../components/ui/progress';
+import { Card, CardContent } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
 import { FileUpload } from '../../components/ui/file-upload';
 import { Skeleton } from '../../components/ui/skeleton';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Modal } from '../../components/ui/modal';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { projectService, investmentService, paymentService, kycService } from '../../services';
+import { projectService, investmentService, paymentService } from '../../services';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ui/toast';
 import {
@@ -30,36 +28,34 @@ import {
   Info,
 } from 'lucide-react';
 
+const formatBDT = (amount) =>
+  `৳${Number(amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
 const steps = [
-  { id: 1, name: 'Investor Info', icon: User },
-  { id: 2, name: 'Select Shares', icon: Wallet },
-  { id: 3, name: 'Payment', icon: CreditCard },
-  { id: 4, name: 'Payment Proof', icon: Upload },
-  { id: 5, name: 'Review', icon: CheckCircle },
+  { id: 1, name: 'বিনিয়োগকারী', icon: User },
+  { id: 2, name: 'পরিমাণ', icon: Wallet },
+  { id: 3, name: 'টাকা পাঠান', icon: CreditCard },
+  { id: 4, name: 'প্রমাণ জমা', icon: Upload },
+  { id: 5, name: 'নিশ্চিত', icon: CheckCircle },
 ];
 
 const investorInfoSchema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
-  email: z.string().email('Valid email is required'),
-  phone: z.string().min(10, 'Valid phone number is required'),
-  profession: z.string().min(2, 'Profession is required'),
-  nid: z.string().min(5, 'NID is required'),
-  address: z.string().min(5, 'Address is required'),
-  dateOfBirth: z.string().optional(),
+  fullName: z.string().min(2, 'সম্পূর্ণ নাম দিন'),
+  email: z.string().email('সঠিক ইমেইল দিন'),
+  phone: z.string().min(10, 'সঠিক ফোন নম্বর দিন'),
+  nid: z.string().min(5, 'NID নম্বর দিন'),
 });
 
 const paymentProofSchema = z.object({
-  paymentMethod: z.string().min(1, 'Payment method is required'),
-  transactionId: z.string().min(1, 'Transaction ID is required'),
-  paymentDate: z.string().min(1, 'Payment date is required'),
-  amount: z.string().min(1, 'Amount is required'),
-  receipt: z.any().optional(),
+  paymentMethod: z.string().min(1, 'পেমেন্ট মাধ্যম নির্বাচন করুন'),
+  transactionId: z.string().min(1, 'Transaction ID দিন'),
+  paymentDate: z.string().min(1, 'তারিখ দিন'),
 });
 
 const reviewSchema = z.object({
-  termsAccepted: z.boolean().refine(val => val === true, 'You must accept the terms'),
-  riskAccepted: z.boolean().refine(val => val === true, 'You must accept the risk disclosure'),
-  declarationAccepted: z.boolean().refine(val => val === true, 'You must accept the declaration'),
+  termsAccepted: z.boolean().refine((val) => val === true, 'শর্তাবলী মেনে নিন'),
+  riskAccepted: z.boolean().refine((val) => val === true, 'ঝুঁকির বিবৃতি মেনে নিন'),
+  declarationAccepted: z.boolean().refine((val) => val === true, 'ঘোষণাটি মেনে নিন'),
 });
 
 export default function InvestmentFlow() {
@@ -70,12 +66,12 @@ export default function InvestmentFlow() {
   const { success, error: toastError } = useToast();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(1);
-  const [paymentMethods, setPaymentMethods] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [receiptDataUrl, setReceiptDataUrl] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const [formData, setFormData] = useState({
-    shares: '',
+    amount: '',
     calculation: null,
     investorInfo: {},
     paymentProof: {},
@@ -88,23 +84,19 @@ export default function InvestmentFlow() {
     enabled: !!projectId,
   });
 
-  const { data: kycData } = useQuery({
-    queryKey: ['kycStatus'],
-    queryFn: () => kycService.getKYCStatus(),
-    enabled: isAuthenticated,
-  });
-
   const { data: paymentMethodsData } = useQuery({
     queryKey: ['paymentMethods'],
     queryFn: () => paymentService.getPaymentMethods(),
-    enabled: currentStep === 3,
+    enabled: currentStep >= 3,
   });
 
   useEffect(() => {
-    if (paymentMethodsData?.data) {
-      setPaymentMethods(paymentMethodsData.data);
+    if (!isAuthenticated) {
+      navigate(`/login?redirect=/invest?projectId=${projectId || ''}`);
     }
-  }, [paymentMethodsData]);
+  }, [isAuthenticated, navigate, projectId]);
+
+  const paymentMethods = paymentMethodsData?.data || [];
 
   const investorInfoForm = useForm({
     resolver: zodResolver(investorInfoSchema),
@@ -112,10 +104,7 @@ export default function InvestmentFlow() {
       fullName: user?.name || '',
       email: user?.email || '',
       phone: user?.phone || '',
-      profession: user?.profession || '',
-      nid: user?.nid || '',
-      address: user?.address || '',
-      dateOfBirth: user?.dateOfBirth || '',
+      nid: user?.nidNumber || '',
     },
   });
 
@@ -128,21 +117,24 @@ export default function InvestmentFlow() {
   });
 
   const calculateMutation = useMutation({
-    mutationFn: (shares) => investmentService.calculateInvestment(projectId, shares),
-    onSuccess: (response) => {
-      setFormData(prev => ({ ...prev, shares, calculation: response.data }));
+    mutationFn: (amount) => investmentService.calculateInvestment(projectId, amount),
+    onSuccess: (response, amount) => {
+      setFormData((prev) => ({ ...prev, amount, calculation: response.data }));
+    },
+    onError: (err) => {
+      toastError(err.response?.data?.message || 'হিসাব করা ব্যর্থ হয়েছে।');
     },
   });
 
   const submitMutation = useMutation({
     mutationFn: (data) => investmentService.createInvestment(data),
     onSuccess: () => {
-      success('Investment submitted successfully!');
+      success('আপনার বিনিয়োগ সফলভাবে জমা হয়েছে! ভেরিফিকেশনের জন্য অপেক্ষা করুন।');
       queryClient.invalidateQueries(['investments']);
       navigate('/investments');
     },
     onError: (err) => {
-      toastError(err.response?.data?.message || 'Failed to submit investment. Please try again.');
+      toastError(err.response?.data?.message || 'বিনিয়োগ জমা দেওয়া ব্যর্থ হয়েছে।');
     },
   });
 
@@ -150,60 +142,73 @@ export default function InvestmentFlow() {
     if (currentStep === 1) {
       const valid = await investorInfoForm.trigger();
       if (valid) {
-        setFormData(prev => ({ ...prev, investorInfo: investorInfoForm.getValues() }));
+        setFormData((prev) => ({ ...prev, investorInfo: investorInfoForm.getValues() }));
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
-      if (!formData.shares || parseInt(formData.shares) <= 0) {
-        toastError('Please enter a valid number of shares.');
+      const amt = parseInt(formData.amount);
+      if (!amt || amt <= 0) {
+        toastError('সঠিক পরিমাণ লিখুন।');
         return;
       }
-      calculateMutation.mutate(parseInt(formData.shares));
-      setCurrentStep(3);
+      try {
+        const res = await investmentService.calculateInvestment(projectId, amt);
+        setFormData((prev) => ({ ...prev, calculation: res.data }));
+        setCurrentStep(3);
+      } catch (err) {
+        toastError(err.response?.data?.message || 'হিসাব করা ব্যর্থ হয়েছে।');
+      }
     } else if (currentStep === 3) {
       setCurrentStep(4);
     } else if (currentStep === 4) {
       const valid = await paymentProofForm.trigger();
       if (valid) {
-        setFormData(prev => ({ ...prev, paymentProof: paymentProofForm.getValues() }));
+        if (!receiptDataUrl) {
+          toastError('টাকা পাঠানোর স্ক্রিনশট/রসিদ আপলোড করুন।');
+          return;
+        }
+        setFormData((prev) => ({ ...prev, paymentProof: paymentProofForm.getValues() }));
         setCurrentStep(5);
       }
     }
   };
 
   const handleBack = () => {
-    setCurrentStep(prev => Math.max(1, prev - 1));
+    setCurrentStep((prev) => Math.max(1, prev - 1));
   };
 
   const handleSubmit = async () => {
     const valid = await reviewForm.trigger();
     if (valid) {
-      setFormData(prev => ({ ...prev, review: reviewForm.getValues() }));
+      setFormData((prev) => ({ ...prev, review: reviewForm.getValues() }));
       setShowConfirmModal(true);
     }
   };
 
   const confirmSubmit = () => {
-    const investmentData = {
+    const file = selectedFile;
+    submitMutation.mutate({
       projectId,
-      shares: parseInt(formData.shares),
+      amount: parseInt(formData.amount),
       ...formData.investorInfo,
       ...formData.paymentProof,
+      receipt: file ? { name: file.name, type: file.type } : null,
+      receiptDataUrl,
       termsAccepted: formData.review.termsAccepted,
       riskAccepted: formData.review.riskAccepted,
       declarationAccepted: formData.review.declarationAccepted,
-    };
-    submitMutation.mutate(investmentData);
+    });
     setShowConfirmModal(false);
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+  const handleFileChange = (file) => {
+    setSelectedFile(file);
+    setReceiptDataUrl(null);
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => setReceiptDataUrl(reader.result);
+      reader.readAsDataURL(file);
+    }
   };
 
   if (projectLoading) {
@@ -219,9 +224,9 @@ export default function InvestmentFlow() {
     return (
       <div className="text-center py-12">
         <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">No Project Selected</h2>
-        <p className="text-gray-500 mb-4">Please select a project to invest in.</p>
-        <Button onClick={() => navigate('/projects')}>Browse Projects</Button>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">কোনো প্রজেক্ট নির্বাচিত হয়নি</h2>
+        <p className="text-gray-500 mb-4">বিনিয়োগ করতে একটি প্রজেক্ট নির্বাচন করুন।</p>
+        <Button onClick={() => navigate('/projects')}>প্রজেক্ট দেখুন</Button>
       </div>
     );
   }
@@ -232,8 +237,8 @@ export default function InvestmentFlow() {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Invest in {projectData.name}</h1>
-        <p className="text-gray-600 mt-1">Complete the steps below to submit your investment.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">বিনিয়োগ: {projectData.name}</h1>
+        <p className="text-gray-600 mt-1">নিচের ধাপগুলো সম্পন্ন করে আপনার বিনিয়োগ জমা দিন।</p>
       </div>
 
       {/* Progress Steps */}
@@ -256,10 +261,10 @@ export default function InvestmentFlow() {
                       <step.icon className="w-5 h-5" />
                     )}
                   </div>
-                  <span className="text-xs mt-1 text-gray-600">{step.name}</span>
+                  <span className="text-xs mt-1 text-gray-600 hidden sm:block">{step.name}</span>
                 </div>
                 {index < steps.length - 1 && (
-                  <div className="w-16 sm:w-24 h-1 mx-2 bg-gray-200">
+                  <div className="w-8 sm:w-16 h-1 mx-1 sm:mx-2 bg-gray-200">
                     <div
                       className={`h-full ${currentStep > step.id ? 'bg-primary-600' : 'bg-gray-200'}`}
                       style={{ width: currentStep > step.id ? '100%' : '0%' }}
@@ -277,52 +282,34 @@ export default function InvestmentFlow() {
         <CardContent className="p-6">
           {currentStep === 1 && (
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold mb-4">Investor Information</h2>
+              <h2 className="text-xl font-semibold mb-4">বিনিয়োগকারীর তথ্য</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="fullName">Full Name</Label>
+                  <Label htmlFor="fullName">সম্পূর্ণ নাম</Label>
                   <Input id="fullName" {...investorInfoForm.register('fullName')} />
                   {investorInfoForm.formState.errors.fullName && (
                     <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.fullName.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">ইমেইল</Label>
                   <Input id="email" type="email" {...investorInfoForm.register('email')} />
                   {investorInfoForm.formState.errors.email && (
                     <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.email.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">ফোন নম্বর</Label>
                   <Input id="phone" {...investorInfoForm.register('phone')} />
                   {investorInfoForm.formState.errors.phone && (
                     <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.phone.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="profession">Profession</Label>
-                  <Input id="profession" {...investorInfoForm.register('profession')} />
-                  {investorInfoForm.formState.errors.profession && (
-                    <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.profession.message}</p>
-                  )}
-                </div>
-                <div>
-                  <Label htmlFor="nid">NID</Label>
+                  <Label htmlFor="nid">এনআইডি নম্বর</Label>
                   <Input id="nid" {...investorInfoForm.register('nid')} />
                   {investorInfoForm.formState.errors.nid && (
                     <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.nid.message}</p>
-                  )}
-                </div>
-                <div>
-                  <Label htmlFor="dateOfBirth">Date of Birth (Optional)</Label>
-                  <Input id="dateOfBirth" type="date" {...investorInfoForm.register('dateOfBirth')} />
-                </div>
-                <div className="sm:col-span-2">
-                  <Label htmlFor="address">Address</Label>
-                  <Input id="address" {...investorInfoForm.register('address')} />
-                  {investorInfoForm.formState.errors.address && (
-                    <p className="text-sm text-danger-600 mt-1">{investorInfoForm.formState.errors.address.message}</p>
                   )}
                 </div>
               </div>
@@ -331,45 +318,62 @@ export default function InvestmentFlow() {
 
           {currentStep === 2 && (
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold mb-4">Select Shares</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="shares">Number of Shares</Label>
-                  <Input
-                    id="shares"
-                    type="number"
-                    placeholder="Enter shares"
-                    value={formData.shares}
-                    onChange={(e) => setFormData(prev => ({ ...prev, shares: e.target.value }))}
-                    min={projectData.minimumShares}
-                    max={projectData.availableShares}
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Min: {projectData.minimumShares} | Max: {projectData.availableShares}
-                  </p>
-                </div>
-                <div>
-                  <Label>Share Price</Label>
-                  <Input value={`$${projectData.sharePrice?.toFixed(2)}`} disabled />
-                </div>
+              <h2 className="text-xl font-semibold mb-4">বিনিয়োগের পরিমাণ</h2>
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  পদ্ধতি: {projectData.method} — লাভ ক্ষতি অংশীদারিতে। সার্ভিস চার্জ কেবল লাভের উপর {projectData.serviceChargePercent}%।
+                </AlertDescription>
+              </Alert>
+              <div>
+                <Label htmlFor="amount">পরিমাণ (৳)</Label>
+                <Input
+                  id="amount"
+                  type="number"
+                  placeholder={`সর্বনিম্ন ${formatBDT(projectData.minimumInvestment)}`}
+                  value={formData.amount}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, amount: e.target.value }))}
+                  min={projectData.minimumInvestment}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  ন্যূনতম বিনিয়োগ: {formatBDT(projectData.minimumInvestment)} | মেয়াদ: {projectData.durationMonths} মাস | ROI: {projectData.roiMin}-{projectData.roiMax}%
+                </p>
               </div>
-              {formData.calculation && (
-                <div className="mt-6 p-4 bg-gray-50 rounded-lg space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {[5000, 25000, 50000, 100000].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, amount: String(chip) }))}
+                    className={`px-3 py-1.5 rounded-full border text-sm transition-colors ${
+                      parseInt(formData.amount) === chip
+                        ? 'bg-primary-600 text-white border-primary-600'
+                        : 'bg-white text-gray-700 border-gray-300 hover:border-primary-400'
+                    }`}
+                  >
+                    {formatBDT(chip)}
+                  </button>
+                ))}
+              </div>
+              {formData.calculation && parseInt(formData.amount) === formData.calculation.investmentAmount && (
+                <div className="mt-6 p-4 bg-gray-50 rounded-lg space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Investment Amount</span>
-                    <span className="font-medium">{formatCurrency(formData.calculation.investmentAmount)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Investment Charge</span>
-                    <span className="font-medium">{formatCurrency(formData.calculation.investmentCharge)}</span>
-                  </div>
-                  <div className="flex justify-between text-lg font-bold">
-                    <span>Total Payable</span>
-                    <span className="text-primary-600">{formatCurrency(formData.calculation.totalPayable)}</span>
+                    <span className="text-gray-600">বিনিয়োগের পরিমাণ</span>
+                    <span className="font-medium">{formatBDT(formData.calculation.investmentAmount)}</span>
                   </div>
                   <div className="flex justify-between text-success-600">
-                    <span>Projected Profit</span>
-                    <span className="font-medium">{formatCurrency(formData.calculation.projectedProfit)}</span>
+                    <span>সম্ভাব্য লাভ ({formData.calculation.roiMin}-{formData.calculation.roiMax}%)</span>
+                    <span className="font-medium">
+                      {formatBDT(formData.calculation.minProjectedProfit)} - {formatBDT(formData.calculation.projectedProfit)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-warning-600">
+                    <span>সার্ভিস চার্জ ({projectData.serviceChargePercent}% of max profit)</span>
+                    <span className="font-medium">- {formatBDT(formData.calculation.serviceCharge)}</span>
+                  </div>
+                  <div className="flex justify-between text-lg font-bold border-t pt-2">
+                    <span>টাকা পাঠাবেন</span>
+                    <span className="text-primary-600">{formatBDT(formData.calculation.totalPayable)}</span>
                   </div>
                 </div>
               )}
@@ -378,37 +382,35 @@ export default function InvestmentFlow() {
 
           {currentStep === 3 && (
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold mb-4">Payment Instructions</h2>
+              <h2 className="text-xl font-semibold mb-4">টাকা পাঠান</h2>
               <Alert>
                 <Info className="h-4 w-4" />
                 <AlertDescription>
-                  Please transfer the exact amount to the account below and keep your transaction ID for reference.
+                  নিচের যেকোনো একাউন্টে <strong>{formatBDT(formData.calculation?.totalPayable || formData.amount)}</strong> পাঠান এবং Transaction ID সংরক্ষণ করুন।
                 </AlertDescription>
               </Alert>
               <div className="space-y-4">
                 {paymentMethods.map((method, index) => (
                   <div key={index} className="p-4 border rounded-lg">
-                    <h3 className="font-semibold mb-2 capitalize">{method.type?.replace('_', ' ')}</h3>
+                    <h3 className="font-semibold mb-2">{method.bankName || method.type}</h3>
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
-                        <p className="text-gray-500">Bank Name</p>
-                        <p className="font-medium">{method.bankName}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-500">Account Name</p>
+                        <p className="text-gray-500">একাউন্টের নাম</p>
                         <p className="font-medium">{method.accountName}</p>
                       </div>
                       <div>
-                        <p className="text-gray-500">Account Number</p>
-                        <p className="font-medium">{method.accountNumber}</p>
+                        <p className="text-gray-500">একাউন্ট নম্বর</p>
+                        <p className="font-medium select-all">{method.accountNumber}</p>
                       </div>
-                      <div>
-                        <p className="text-gray-500">Branch</p>
-                        <p className="font-medium">{method.branch}</p>
-                      </div>
+                      {method.branch && (
+                        <div>
+                          <p className="text-gray-500">শাখা</p>
+                          <p className="font-medium">{method.branch}</p>
+                        </div>
+                      )}
                       {method.routingNumber && (
                         <div>
-                          <p className="text-gray-500">Routing Number</p>
+                          <p className="text-gray-500">রাউটিং নম্বর</p>
                           <p className="font-medium">{method.routingNumber}</p>
                         </div>
                       )}
@@ -421,18 +423,20 @@ export default function InvestmentFlow() {
 
           {currentStep === 4 && (
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold mb-4">Payment Proof</h2>
+              <h2 className="text-xl font-semibold mb-4">পেমেন্ট প্রমাণ জমা দিন</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="paymentMethod">Payment Method</Label>
+                  <Label htmlFor="paymentMethod">পেমেন্ট মাধ্যম</Label>
                   <select
                     id="paymentMethod"
                     className="input"
                     {...paymentProofForm.register('paymentMethod')}
                   >
-                    <option value="">Select method</option>
+                    <option value="">মাধ্যম নির্বাচন করুন</option>
                     {paymentMethods.map((method, index) => (
-                      <option key={index} value={method.type}>{method.type?.replace('_', ' ')}</option>
+                      <option key={index} value={method.bankName || method.type}>
+                        {method.bankName || method.type}
+                      </option>
                     ))}
                   </select>
                   {paymentProofForm.formState.errors.paymentMethod && (
@@ -447,29 +451,26 @@ export default function InvestmentFlow() {
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="paymentDate">Payment Date</Label>
+                  <Label htmlFor="paymentDate">টাকা পাঠানোর তারিখ</Label>
                   <Input id="paymentDate" type="date" {...paymentProofForm.register('paymentDate')} />
                   {paymentProofForm.formState.errors.paymentDate && (
                     <p className="text-sm text-danger-600 mt-1">{paymentProofForm.formState.errors.paymentDate.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="amount">Amount</Label>
-                  <Input id="amount" type="number" {...paymentProofForm.register('amount')} />
-                  {paymentProofForm.formState.errors.amount && (
-                    <p className="text-sm text-danger-600 mt-1">{paymentProofForm.formState.errors.amount.message}</p>
-                  )}
+                  <Label>পাঠানো পরিমাণ</Label>
+                  <Input value={formatBDT(formData.calculation?.totalPayable || formData.amount)} disabled />
                 </div>
               </div>
               <div>
-                <Label>Upload Receipt/Screenshot</Label>
+                <Label>রসিদ / স্ক্রিনশট আপলোড করুন</Label>
                 <FileUpload
                   accept="image/*,.pdf"
                   maxSize={5 * 1024 * 1024}
-                  onChange={(file) => setSelectedFile(file)}
+                  onChange={handleFileChange}
                 />
                 {selectedFile && (
-                  <p className="text-sm text-success-600 mt-2">Selected: {selectedFile.name}</p>
+                  <p className="text-sm text-success-600 mt-2">নির্বাচিত: {selectedFile.name}</p>
                 )}
               </div>
             </div>
@@ -477,33 +478,35 @@ export default function InvestmentFlow() {
 
           {currentStep === 5 && (
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold mb-4">Review & Confirm</h2>
+              <h2 className="text-xl font-semibold mb-4">পুনরায় দেখে নিন</h2>
               <div className="space-y-4">
                 <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold mb-2">Investor Information</h3>
+                  <h3 className="font-semibold mb-2">বিনিয়োগকারীর তথ্য</h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div><span className="text-gray-500">Name:</span> {formData.investorInfo.fullName}</div>
-                    <div><span className="text-gray-500">Email:</span> {formData.investorInfo.email}</div>
-                    <div><span className="text-gray-500">Phone:</span> {formData.investorInfo.phone}</div>
+                    <div><span className="text-gray-500">নাম:</span> {formData.investorInfo.fullName}</div>
+                    <div><span className="text-gray-500">ইমেইল:</span> {formData.investorInfo.email}</div>
+                    <div><span className="text-gray-500">ফোন:</span> {formData.investorInfo.phone}</div>
                     <div><span className="text-gray-500">NID:</span> {formData.investorInfo.nid}</div>
                   </div>
                 </div>
                 <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold mb-2">Investment Details</h3>
+                  <h3 className="font-semibold mb-2">বিনিয়োগের বিবরণ</h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div><span className="text-gray-500">Project:</span> {projectData.name}</div>
-                    <div><span className="text-gray-500">Shares:</span> {formData.shares}</div>
-                    <div><span className="text-gray-500">Share Price:</span> ${projectData.sharePrice?.toFixed(2)}</div>
-                    <div><span className="text-gray-500">Total:</span> {formatCurrency(formData.calculation?.totalPayable || 0)}</div>
+                    <div><span className="text-gray-500">প্রজেক্ট:</span> {projectData.name}</div>
+                    <div><span className="text-gray-500">পদ্ধতি:</span> {projectData.method}</div>
+                    <div><span className="text-gray-500">পরিমাণ:</span> {formatBDT(formData.calculation?.totalPayable || formData.amount)}</div>
+                    <div className="text-success-600">
+                      সম্ভাব্য লাভ: {formatBDT(formData.calculation?.minProjectedProfit || 0)} - {formatBDT(formData.calculation?.projectedProfit || 0)}
+                    </div>
                   </div>
                 </div>
                 <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold mb-2">Payment Information</h3>
+                  <h3 className="font-semibold mb-2">পেমেন্ট তথ্য</h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div><span className="text-gray-500">Method:</span> {formData.paymentProof.paymentMethod}</div>
+                    <div><span className="text-gray-500">মাধ্যম:</span> {formData.paymentProof.paymentMethod}</div>
                     <div><span className="text-gray-500">Transaction ID:</span> {formData.paymentProof.transactionId}</div>
-                    <div><span className="text-gray-500">Date:</span> {formData.paymentProof.paymentDate}</div>
-                    <div><span className="text-gray-500">Amount:</span> {formData.paymentProof.amount}</div>
+                    <div><span className="text-gray-500">তারিখ:</span> {formData.paymentProof.paymentDate}</div>
+                    <div><span className="text-gray-500">রসিদ:</span> {selectedFile ? selectedFile.name : '-'}</div>
                   </div>
                 </div>
                 <div className="space-y-3">
@@ -514,7 +517,7 @@ export default function InvestmentFlow() {
                       onCheckedChange={(checked) => reviewForm.setValue('termsAccepted', checked)}
                     />
                     <Label htmlFor="terms" className="text-sm">
-                      I accept the <a href="#" className="text-primary-600 hover:underline">Terms of Service</a>
+                      আমি শর্তাবলী মেনে নিচ্ছি
                     </Label>
                   </div>
                   {reviewForm.formState.errors.termsAccepted && (
@@ -527,7 +530,7 @@ export default function InvestmentFlow() {
                       onCheckedChange={(checked) => reviewForm.setValue('riskAccepted', checked)}
                     />
                     <Label htmlFor="risk" className="text-sm">
-                      I accept the <a href="#" className="text-primary-600 hover:underline">Risk Disclosure</a>
+                      আমি ঝুঁকির বিবৃতি মেনে নিচ্ছি — মুদ্বারাবায় আর্থিক ক্ষতি বিনিয়োগকারী বহন করেন
                     </Label>
                   </div>
                   {reviewForm.formState.errors.riskAccepted && (
@@ -540,7 +543,7 @@ export default function InvestmentFlow() {
                       onCheckedChange={(checked) => reviewForm.setValue('declarationAccepted', checked)}
                     />
                     <Label htmlFor="declaration" className="text-sm">
-                      I declare that the information provided is accurate and I understand the investment risks.
+                      আমি ঘোষণা করছি যে প্রদত্ত সকল তথ্য সঠিক
                     </Label>
                   </div>
                   {reviewForm.formState.errors.declarationAccepted && (
@@ -559,16 +562,16 @@ export default function InvestmentFlow() {
               disabled={currentStep === 1}
             >
               <ChevronLeft className="w-4 h-4 mr-2" />
-              Back
+              পেছনে
             </Button>
             {currentStep < 5 ? (
               <Button onClick={handleNext} disabled={calculateMutation.isPending}>
-                Next
+                পরবর্তী
                 <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
             ) : (
               <Button onClick={handleSubmit} disabled={submitMutation.isPending}>
-                {submitMutation.isPending ? 'Submitting...' : 'Submit Investment'}
+                {submitMutation.isPending ? 'জমা হচ্ছে...' : 'বিনিয়োগ জমা দিন'}
               </Button>
             )}
           </div>
@@ -579,18 +582,18 @@ export default function InvestmentFlow() {
       <Modal
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
-        title="Confirm Investment"
+        title="বিনিয়োগ নিশ্চিত করুন"
         footer={
           <>
-            <Button variant="outline" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowConfirmModal(false)}>বাতিল</Button>
             <Button onClick={confirmSubmit} disabled={submitMutation.isPending}>
-              {submitMutation.isPending ? 'Submitting...' : 'Confirm & Submit'}
+              {submitMutation.isPending ? 'জমা হচ্ছে...' : 'নিশ্চিত ও জমা দিন'}
             </Button>
           </>
         }
       >
         <p className="text-gray-600">
-          Are you sure you want to submit this investment? Please review all details before confirming.
+          আপনি কি এই বিনিয়োগটি জমা দিতে চান? নিশ্চিত করার আগে সব তথ্য দেখে নিন।
         </p>
       </Modal>
     </div>

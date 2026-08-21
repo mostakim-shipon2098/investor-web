@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../api/axios';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { authService } from '../services';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 const AuthContext = createContext(null);
 
@@ -22,14 +22,19 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
     if (token && savedUser) {
-      setUser(JSON.parse(savedUser));
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     setIsLoading(false);
   }, []);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials) => {
-      const response = await api.post('/auth/login', credentials);
+      const response = await authService.login(credentials);
       return response.data;
     },
     onSuccess: (data) => {
@@ -42,7 +47,7 @@ export const AuthProvider = ({ children }) => {
 
   const registerMutation = useMutation({
     mutationFn: async (userData) => {
-      const response = await api.post('/auth/register', userData);
+      const response = await authService.register(userData);
       return response.data;
     },
     onSuccess: (data) => {
@@ -69,8 +74,8 @@ export const AuthProvider = ({ children }) => {
     user,
     isLoading,
     isAuthenticated: !!user,
-    login: loginMutation.mutate,
-    register: registerMutation.mutate,
+    login: loginMutation.mutateAsync,
+    register: registerMutation.mutateAsync,
     logout,
     updateUser,
     isLoginLoading: loginMutation.isPending,

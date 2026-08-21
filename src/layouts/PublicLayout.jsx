@@ -18,9 +18,12 @@ export default function PublicLayout() {
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">IP</span>
+                  <span className="text-white font-bold text-sm">AQ</span>
                 </div>
-                <span className="text-xl font-bold text-gray-900">InvestPro</span>
+                <div className="leading-tight">
+                  <span className="text-lg font-bold text-gray-900 block">Abdul Qadir Investments</span>
+                  <span className="text-xs text-primary-600 font-medium">Halal and Safe</span>
+                </div>
               </Link>
             </div>
 
@@ -118,13 +121,14 @@ export default function PublicLayout() {
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center space-x-2 mb-4">
                 <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">IP</span>
+                  <span className="text-white font-bold text-sm">AQ</span>
                 </div>
-                <span className="text-xl font-bold">InvestPro</span>
+                <span className="text-xl font-bold">Abdul Qadir Investments</span>
               </div>
               <p className="text-gray-400 max-w-md">
-                A premium investment platform connecting investors with high-quality projects. 
-                Build your portfolio with confidence.
+                এটি একটি সুদমুক্ত হালাল ও নিরাপদ মিউচুয়াল ইনভেস্টমেন্ট গ্রুপ।
+                একেকটি প্রজেক্টের ধরন একেকরকম — সব চুক্তি শরিয়াহ অনুযায়ী পরীক্ষিত।
+                <span className="block mt-2 text-primary-300 font-medium">Halal and Safe</span>
               </p>
             </div>
             <div>
@@ -145,7 +149,7 @@ export default function PublicLayout() {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>© 2024 InvestPro. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Abdul Qadir Investments. All rights reserved.</p>
           </div>
         </div>
       </footer>

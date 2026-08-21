@@ -51,9 +51,9 @@ export default function InvestorLayout() {
           <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
             <Link to="/dashboard" className="flex items-center space-x-2">
               <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">IP</span>
+                <span className="text-white font-bold text-sm">AQ</span>
               </div>
-              <span className="text-xl font-bold text-gray-900">InvestPro</span>
+              <span className="text-xl font-bold text-gray-900">Abdul Qadir Investments</span>
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}

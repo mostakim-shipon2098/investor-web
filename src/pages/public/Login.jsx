@@ -51,10 +51,10 @@ export default function Login() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-lg">IP</span>
+            <span className="text-white font-bold text-lg">AQ</span>
           </div>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
-          <CardDescription>Sign in to your InvestPro account</CardDescription>
+          <CardTitle className="text-2xl">স্বাগতম</CardTitle>
+          <CardDescription>Abdul Qadir Investments - Halal and Safe</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -117,11 +117,15 @@ export default function Login() {
               {isLoginLoading ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
+          <div className="mt-4 p-3 bg-primary-50 rounded-lg text-xs text-primary-800 space-y-1">
+            <p><strong>Demo Investor:</strong> investor@demo.com / demo123</p>
+            <p><strong>Demo Admin:</strong> admin@abdulqadir.com / admin123</p>
+          </div>
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
-              Don't have an account?{' '}
+              একাউন্ট নেই?{' '}
               <Link to="/register" className="text-primary-600 hover:text-primary-500 font-medium">
-                Sign up
+                রেজিস্টার করুন
               </Link>
             </p>
           </div>
