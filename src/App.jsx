@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './components/ui/toast';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import PublicLayout from './layouts/PublicLayout';
 import InvestorLayout from './layouts/InvestorLayout';
 import AdminLayout from './layouts/AdminLayout';
@@ -49,7 +50,8 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <ToastProvider>
           <Router>
@@ -112,6 +114,7 @@ function App() {
         </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

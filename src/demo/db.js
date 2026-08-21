@@ -253,7 +253,18 @@ const seedNotifications = () => [
 export const loadDB = () => {
   try {
     const raw = localStorage.getItem(DB_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const valid =
+        parsed &&
+        Array.isArray(parsed.users) &&
+        Array.isArray(parsed.projects) &&
+        Array.isArray(parsed.investments) &&
+        Array.isArray(parsed.notifications) &&
+        parsed.settings &&
+        Array.isArray(parsed.settings.paymentMethods);
+      if (valid) return parsed;
+    }
   } catch (e) {
     /* corrupted storage - reseed */
   }
