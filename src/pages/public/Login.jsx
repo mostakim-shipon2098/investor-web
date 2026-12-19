@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ui/toast';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import BrandMark from '../../components/BrandMark';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -34,30 +35,38 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
   });
 
-  const from =
+  const requested =
     searchParams.get('redirect') ||
     (location.state?.from?.pathname
       ? `${location.state.from.pathname}${location.state.from.search || ''}`
-      : '/dashboard');
+      : null);
+
+  // Admins land on /admin, investors on /dashboard. A requested page is honoured only
+  // when it is a local path that this role is allowed to open.
+  const resolveDestination = (user) => {
+    const home = user?.role === 'admin' ? '/admin' : '/dashboard';
+    if (!requested || !requested.startsWith('/') || requested.startsWith('//')) return home;
+    const isAdminPath = requested === '/admin' || requested.startsWith('/admin/');
+    if (isAdminPath !== (user?.role === 'admin')) return home;
+    return requested;
+  };
 
   const onSubmit = async (data) => {
     try {
       setError('');
-      await login(data);
+      const { user } = await login(data);
       success('Login successful! Welcome back.');
-      navigate(from, { replace: true });
+      navigate(resolveDestination(user), { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-lg">AQ</span>
-          </div>
+          <BrandMark className="mx-auto mb-4 h-14 w-14" />
           <CardTitle className="text-2xl">স্বাগতম</CardTitle>
           <CardDescription>Abdul Qadir Investments - Halal and Safe</CardDescription>
         </CardHeader>

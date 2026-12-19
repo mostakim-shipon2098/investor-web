@@ -1,8 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { adminService } from '../../services';
+
 import {
   Users,
   UserCheck,
@@ -11,10 +14,8 @@ import {
   Wallet,
   TrendingUp,
   Clock,
-  DollarSign,
-  ArrowUpRight,
-  ArrowDownRight,
 } from 'lucide-react';
+
 import {
   BarChart,
   Bar,
@@ -30,7 +31,10 @@ import {
   Cell,
 } from 'recharts';
 
-const COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+import { formatCurrency, formatNumber } from '../../utils/format';
+
+
+const COLORS = ['#b98f35', '#2b2a28', '#e0c277', '#8f6a1f', '#6f6c66', '#ecd9a0'];
 
 export default function AdminDashboard() {
   const { data, isLoading } = useQuery({
@@ -40,45 +44,10 @@ export default function AdminDashboard() {
 
   const stats = data?.data || {};
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const formatNumber = (num) => {
-    return new Intl.NumberFormat('en-US').format(num);
-  };
-
-  // Mock data for charts
-  const monthlyInvestmentData = [
-    { month: 'Jan', amount: 4000 },
-    { month: 'Feb', amount: 3000 },
-    { month: 'Mar', amount: 5000 },
-    { month: 'Apr', amount: 4500 },
-    { month: 'May', amount: 6000 },
-    { month: 'Jun', amount: 5500 },
-  ];
-
-  const projectDistributionData = [
-    { name: 'Real Estate', value: 35 },
-    { name: 'Technology', value: 25 },
-    { name: 'Agriculture', value: 20 },
-    { name: 'Energy', value: 12 },
-    { name: 'Other', value: 8 },
-  ];
-
-  const investorGrowthData = [
-    { month: 'Jan', count: 100 },
-    { month: 'Feb', count: 150 },
-    { month: 'Mar', count: 200 },
-    { month: 'Apr', count: 280 },
-    { month: 'May', count: 350 },
-    { month: 'Jun', count: 420 },
-  ];
+  // Real figures computed from stored investments, users and projects
+  const monthlyInvestmentData = stats.monthly || [];
+  const projectDistributionData = stats.categories || [];
+  const investorGrowthData = stats.investorGrowth || [];
 
   return (
     <div className="space-y-6">
@@ -97,10 +66,6 @@ export default function AdminDashboard() {
                 <p className="text-sm text-gray-500 mb-1">Total Investors</p>
                 <p className="text-2xl font-bold text-gray-900">
                   {isLoading ? <Skeleton className="h-8 w-20" /> : formatNumber(stats.totalInvestors || 0)}
-                </p>
-                <p className="text-sm text-success-600 flex items-center mt-1">
-                  <ArrowUpRight className="w-4 h-4 mr-1" />
-                  +12% this month
                 </p>
               </div>
               <div className="p-3 rounded-full bg-primary-100 text-primary-600">
@@ -137,10 +102,6 @@ export default function AdminDashboard() {
                 <p className="text-sm text-gray-500 mb-1">Total Projects</p>
                 <p className="text-2xl font-bold text-gray-900">
                   {isLoading ? <Skeleton className="h-8 w-20" /> : formatNumber(stats.totalProjects || 0)}
-                </p>
-                <p className="text-sm text-success-600 flex items-center mt-1">
-                  <ArrowUpRight className="w-4 h-4 mr-1" />
-                  +5% this month
                 </p>
               </div>
               <div className="p-3 rounded-full bg-success-100 text-success-600">
@@ -198,13 +159,9 @@ export default function AdminDashboard() {
                 <p className="text-2xl font-bold text-gray-900">
                   {isLoading ? <Skeleton className="h-8 w-24" /> : formatCurrency(stats.totalInvestment || 0)}
                 </p>
-                <p className="text-sm text-success-600 flex items-center mt-1">
-                  <ArrowUpRight className="w-4 h-4 mr-1" />
-                  +24% this month
-                </p>
               </div>
               <div className="p-3 rounded-full bg-primary-100 text-primary-600">
-                <DollarSign className="w-6 h-6" />
+                <Wallet className="w-6 h-6" />
               </div>
             </div>
           </CardContent>
@@ -255,7 +212,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Investment</CardTitle>
+            <CardTitle>Monthly Investment (last 6 months)</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -263,8 +220,8 @@ export default function AdminDashboard() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
-                <Tooltip />
-                <Bar dataKey="amount" fill="#0ea5e9" />
+                <Tooltip formatter={(v) => formatCurrency(v)} />
+                <Bar dataKey="investments" name="Invested" fill="#b98f35" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -284,7 +241,7 @@ export default function AdminDashboard() {
                   labelLine={false}
                   label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill="#b98f35"
                   dataKey="value"
                 >
                   {projectDistributionData.map((entry, index) => (
@@ -310,7 +267,7 @@ export default function AdminDashboard() {
               <XAxis dataKey="month" />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="count" stroke="#0ea5e9" strokeWidth={2} />
+              <Line type="monotone" dataKey="count" stroke="#b98f35" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>

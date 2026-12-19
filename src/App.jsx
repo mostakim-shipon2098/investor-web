@@ -1,42 +1,48 @@
+import { lazy, Suspense } from 'react';
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from 'sonner';
+
 import { AuthProvider } from './contexts/AuthContext';
+
 import { ToastProvider } from './components/ui/toast';
+
 import { ErrorBoundary } from './components/ErrorBoundary';
+
 import PublicLayout from './layouts/PublicLayout';
 import InvestorLayout from './layouts/InvestorLayout';
 import AdminLayout from './layouts/AdminLayout';
-import { ProtectedRoute, AdminRoute, InvestorRoute } from './components/ProtectedRoute';
+import { AdminRoute, InvestorRoute } from './components/ProtectedRoute';
 
 // Pages
-import Home from './pages/public/Home';
-import Projects from './pages/public/Projects';
-import ProjectDetails from './pages/public/ProjectDetails';
-import Statistics from './pages/public/Statistics';
-import HowItWorks from './pages/public/HowItWorks';
-import Login from './pages/public/Login';
-import Register from './pages/public/Register';
-import ForgotPassword from './pages/public/ForgotPassword';
-import ResetPassword from './pages/public/ResetPassword';
+const Home = lazy(() => import('./pages/public/Home'));
+const Projects = lazy(() => import('./pages/public/Projects'));
+const ProjectDetails = lazy(() => import('./pages/public/ProjectDetails'));
+const Statistics = lazy(() => import('./pages/public/Statistics'));
+const HowItWorks = lazy(() => import('./pages/public/HowItWorks'));
+const Login = lazy(() => import('./pages/public/Login'));
+const Register = lazy(() => import('./pages/public/Register'));
+const ForgotPassword = lazy(() => import('./pages/public/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/public/ResetPassword'));
 
-import Dashboard from './pages/investor/Dashboard';
-import Investments from './pages/investor/Investments';
-import InvestmentDetails from './pages/investor/InvestmentDetails';
-import InvestmentFlow from './pages/investor/InvestmentFlow';
-import Documents from './pages/investor/Documents';
-import Notifications from './pages/investor/Notifications';
-import Profile from './pages/investor/Profile';
+const Dashboard = lazy(() => import('./pages/investor/Dashboard'));
+const Investments = lazy(() => import('./pages/investor/Investments'));
+const InvestmentDetails = lazy(() => import('./pages/investor/InvestmentDetails'));
+const InvestmentFlow = lazy(() => import('./pages/investor/InvestmentFlow'));
+const Documents = lazy(() => import('./pages/investor/Documents'));
+const Notifications = lazy(() => import('./pages/investor/Notifications'));
+const Profile = lazy(() => import('./pages/investor/Profile'));
 
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminProjects from './pages/admin/AdminProjects';
-import AdminProjectForm from './pages/admin/AdminProjectForm';
-import AdminInvestors from './pages/admin/AdminInvestors';
-import AdminInvestments from './pages/admin/AdminInvestments';
-import AdminKYC from './pages/admin/AdminKYC';
-import AdminReturns from './pages/admin/AdminReturns';
-import AdminReports from './pages/admin/AdminReports';
-import AdminSettings from './pages/admin/AdminSettings';
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminProjects = lazy(() => import('./pages/admin/AdminProjects'));
+const AdminProjectForm = lazy(() => import('./pages/admin/AdminProjectForm'));
+const AdminInvestors = lazy(() => import('./pages/admin/AdminInvestors'));
+const AdminInvestments = lazy(() => import('./pages/admin/AdminInvestments'));
+const AdminKYC = lazy(() => import('./pages/admin/AdminKYC'));
+const AdminReturns = lazy(() => import('./pages/admin/AdminReturns'));
+const AdminReports = lazy(() => import('./pages/admin/AdminReports'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -55,6 +61,9 @@ function App() {
       <AuthProvider>
         <ToastProvider>
           <Router>
+            <Suspense
+              fallback={<div className="min-h-screen flex items-center justify-center text-gray-500">Loading…</div>}
+            >
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<PublicLayout />}>
@@ -110,6 +119,7 @@ function App() {
               {/* Catch all */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </Router>
         </ToastProvider>
       </AuthProvider>

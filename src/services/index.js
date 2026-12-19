@@ -1,12 +1,4 @@
-import {
-  loadDB,
-  saveDB,
-  mutateDB,
-  delay,
-  uid,
-  publicUser,
-  addNotification,
-} from '../demo/db';
+import { loadDB, mutateDB, delay, uid, publicUser, addNotification } from '../demo/db';
 
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
@@ -239,9 +231,58 @@ export const projectService = {
         totalInvestors: db.users.filter((u) => u.role === 'investor').length,
         totalInvestment,
         totalReturns: db.returns.reduce((sum, r) => sum + (r.amount || 0), 0),
+        ...buildChartData(db),
       },
     };
   },
+};
+
+// ---------------- Chart data (real, derived from stored records) ----------------
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const buildChartData = (db, months = 6) => {
+  const now = new Date();
+  const buckets = [];
+  for (let i = months - 1; i >= 0; i -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    buckets.push({
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+      month: MONTH_NAMES[d.getMonth()],
+      end: new Date(d.getFullYear(), d.getMonth() + 1, 1),
+      investments: 0,
+      returns: 0,
+      investors: 0,
+    });
+  }
+  const bucketOf = (iso) => buckets.find((b) => (iso || '').slice(0, 7) === b.key);
+
+  db.investments
+    .filter((i) => i.status !== 'rejected' && i.status !== 'cancelled')
+    .forEach((i) => {
+      const b = bucketOf(i.createdAt);
+      if (b) b.investments += i.amount || 0;
+    });
+  db.returns.forEach((r) => {
+    const b = bucketOf(r.distributedAt || r.createdAt);
+    if (b) b.returns += r.amount || 0;
+  });
+  const investors = db.users.filter((u) => u.role === 'investor');
+  buckets.forEach((b) => {
+    b.investors = investors.filter((u) => !u.createdAt || new Date(u.createdAt) < b.end).length;
+    b.count = b.investors;
+  });
+
+  const byCategory = {};
+  db.projects.forEach((p) => {
+    const name = p.category || 'Other';
+    byCategory[name] = (byCategory[name] || 0) + 1;
+  });
+
+  return {
+    monthly: buckets.map(({ month, investments, returns }) => ({ month, investments, returns })),
+    investorGrowth: buckets.map(({ month, investors, count }) => ({ month, investors, count })),
+    categories: Object.entries(byCategory).map(([name, value]) => ({ name, value })),
+  };
 };
 
 // ---------------- Investment Service ----------------
@@ -525,6 +566,7 @@ export const adminService = {
         pendingKYC: db.kycSubmissions.filter((k) => k.status === 'pending').length,
         totalInvestment: valid.reduce((s, i) => s + (i.amount || 0), 0),
         totalReturns: db.returns.reduce((s, r) => s + (r.amount || 0), 0),
+        ...buildChartData(db),
       },
     };
   },

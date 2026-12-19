@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '../../components/ui/alert';
 import { authService } from '../../services';
 import { useToast } from '../../components/ui/toast';
 import { Mail, CheckCircle, AlertCircle } from 'lucide-react';
+import BrandMark from '../../components/BrandMark';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -42,7 +43,7 @@ export default function ForgotPassword() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
         <Card className="w-full max-w-md text-center">
           <CardContent className="p-8">
             <CheckCircle className="w-16 h-16 text-success-600 mx-auto mb-4" />
@@ -60,12 +61,10 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-lg">IP</span>
-          </div>
+          <BrandMark className="mx-auto mb-4 h-14 w-14" />
           <CardTitle className="text-2xl">Forgot password?</CardTitle>
           <CardDescription>
             No worries, we'll send you reset instructions.

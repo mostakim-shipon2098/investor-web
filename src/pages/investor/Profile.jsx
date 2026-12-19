@@ -1,21 +1,35 @@
 import { useState } from 'react';
+
 import { useForm } from 'react-hook-form';
+
 import { z } from 'zod';
+
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { useMutation } from '@tanstack/react-query';
 import { Button } from '../../components/ui/button';
+
 import { Input } from '../../components/ui/input';
+
 import { Label } from '../../components/ui/label';
+
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
 import { Badge } from '../../components/ui/badge';
+
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/tabs';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Alert, AlertDescription } from '../../components/ui/alert';
+
 import { useAuth } from '../../contexts/AuthContext';
+
 import { useToast } from '../../components/ui/toast';
+
 import { authService } from '../../services';
-import { KYC_STATUS } from '../../constants';
-import { User, Lock, Shield, Camera, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+
+import { User, Camera, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name is required'),

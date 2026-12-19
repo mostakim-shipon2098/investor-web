@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from "lucide-react";
+
 
 function Alert({ className, variant = "default", ...props }) {
   return (

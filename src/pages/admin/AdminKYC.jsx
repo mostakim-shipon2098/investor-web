@@ -1,18 +1,31 @@
 import { useState } from 'react';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
+
 import { Input } from '../../components/ui/input';
+
 import { Select } from '../../components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from '../../components/ui/pagination';
+
 import { Modal } from '../../components/ui/modal';
+
 import { Label } from '../../components/ui/label';
+
 import { adminService } from '../../services';
+
 import { KYC_STATUS, PAGINATION } from '../../constants';
+
 import { useToast } from '../../components/ui/toast';
-import { Search, Filter, Users, Eye, CheckCircle, XCircle, AlertCircle, FileText } from 'lucide-react';
+
+import { Search, Users, CheckCircle, XCircle, FileText } from 'lucide-react';
 
 export default function AdminKYC() {
   const [page, setPage] = useState(PAGINATION.DEFAULT_PAGE);

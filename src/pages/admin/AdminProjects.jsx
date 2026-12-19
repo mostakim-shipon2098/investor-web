@@ -1,30 +1,33 @@
 import { useState } from 'react';
+
 import { Link } from 'react-router-dom';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
+
 import { Input } from '../../components/ui/input';
+
 import { Select } from '../../components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from '../../components/ui/pagination';
+
 import { Modal } from '../../components/ui/modal';
+
 import { adminService } from '../../services';
+
 import { PROJECT_STATUS, PAGINATION } from '../../constants';
+
 import { useToast } from '../../components/ui/toast';
-import {
-  Plus,
-  Search,
-  Filter,
-  Briefcase,
-  Edit,
-  Trash2,
-  Eye,
-  MoreVertical,
-  Play,
-  CheckCircle,
-  XCircle,
-} from 'lucide-react';
+
+import { Plus, Search, Briefcase, Edit, Trash2, Eye, Play } from 'lucide-react';
+import { formatCurrency } from '../../utils/format';
+
 
 export default function AdminProjects() {
   const [page, setPage] = useState(PAGINATION.DEFAULT_PAGE);
@@ -179,7 +182,7 @@ export default function AdminProjects() {
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{project.name}</p>
-                            <p className="text-sm text-gray-500">{project.location || 'N/A'}</p>
+                            <p className="text-sm text-gray-500">{project.method || project.category}</p>
                           </div>
                         </div>
                       </td>
@@ -188,7 +191,7 @@ export default function AdminProjects() {
                       <td className="p-4">
                         <div className="text-sm">
                           <p className="font-medium">{project.fundingPercentage?.toFixed(1)}%</p>
-                          <p className="text-gray-500">{project.amountFunded} / {project.requiredFunding}</p>
+                          <p className="text-gray-500">{formatCurrency(project.amountFunded)} / {formatCurrency(project.requiredFunding)}</p>
                         </div>
                       </td>
                       <td className="p-4">

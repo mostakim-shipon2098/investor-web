@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useRef } from "react";
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
 import { cn } from "../../utils/cn";
 
@@ -15,9 +15,10 @@ export const useToast = () => {
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  const nextId = useRef(0);
 
   const addToast = useCallback((message, type = 'info', duration = 5000) => {
-    const id = Date.now();
+    const id = ++nextId.current;
     setToasts(prev => [...prev, { id, message, type }]);
     if (duration > 0) {
       setTimeout(() => {
@@ -47,13 +48,13 @@ export const ToastProvider = ({ children }) => {
     success: 'text-success-600 bg-success-50 border-success-200',
     error: 'text-danger-600 bg-danger-50 border-danger-200',
     warning: 'text-warning-600 bg-warning-50 border-warning-200',
-    info: 'text-primary-600 bg-primary-50 border-primary-200',
+    info: 'text-primary-800 bg-primary-50 border-primary-200',
   };
 
   return (
     <ToastContext.Provider value={{ success, error, warning, info }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
         {toasts.map(toast => {
           const Icon = icons[toast.type] || Info;
           return (

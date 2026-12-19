@@ -50,30 +50,30 @@ export default function Home() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]" />
+      <section className="relative surface-ink">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_25%,rgba(209,169,77,0.16),transparent_55%)]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 relative">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm font-medium mb-6">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-400/10 border border-primary-400/40 text-primary-200 text-sm font-medium mb-6">
               <ShieldCheck className="w-4 h-4" />
               Halal and Safe — সুদমুক্ত ইনভেস্টমেন্ট
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+            <h1 className="gold-text pb-1 text-5xl sm:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
               Abdul Qadir Investments
             </h1>
-            <p className="text-xl text-primary-100 mb-8 max-w-2xl">
+            <p className="text-xl text-gray-300 mb-8 max-w-2xl">
               হালাল ও নিরাপদ মিউচুয়াল ইনভেস্টমেন্ট গ্রুপ — ইসলামি শরিয়াহ অনুযায়ী
               মুদ্বারাবা পদ্ধতিতে সম্মিলিতভাবে বিনিয়োগ। একটি সুদমুক্ত পৃথিবী গড়া আমাদের লক্ষ্য।
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link to="/projects">
-                <Button size="lg" className="w-full sm:w-auto bg-white text-primary-700 hover:bg-gray-100">
+                <Button size="lg" className="w-full sm:w-auto">
                   প্রজেক্ট দেখুন
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
               <Link to="/how-it-works">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto border-white text-white hover:bg-white/10">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto bg-transparent border-primary-400/60 text-primary-100 hover:bg-primary-400/10 hover:text-white">
                   কীভাবে কাজ করে
                 </Button>
               </Link>
@@ -279,20 +279,20 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-primary-600">
+      <section className="py-16 surface-ink">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">আজই বিনিয়োগ শুরু করুন</h2>
-          <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
+          <h2 className="text-4xl font-bold text-white mb-4">আজই বিনিয়োগ শুরু করুন</h2>
+          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
             সৎপথে উপার্জনের লক্ষ্যে আমাদের সুদমুক্ত গ্রুপে যুক্ত হোন।
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/register">
-              <Button size="lg" className="w-full sm:w-auto bg-white text-primary-700 hover:bg-gray-100">
+              <Button size="lg" className="w-full sm:w-auto">
                 অ্যাকাউন্ট খুলুন
               </Button>
             </Link>
             <Link to="/projects">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto bg-transparent border-primary-400/60 text-primary-100 hover:bg-primary-400/10 hover:text-white">
                 প্রজেক্ট দেখুন
               </Button>
             </Link>

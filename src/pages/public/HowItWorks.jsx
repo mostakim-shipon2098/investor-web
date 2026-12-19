@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+
 import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import {
   UserPlus,
   Search,
@@ -12,6 +14,7 @@ import {
   Lock,
   Eye,
 } from 'lucide-react';
+
 
 const steps = [
   {
@@ -65,12 +68,12 @@ const features = [
 
 export default function HowItWorks() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-[calc(100vh-4rem)] bg-white">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary-900 to-primary-700 text-white py-20">
+      <section className="surface-ink py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6">How It Works</h1>
-          <p className="text-xl text-primary-100 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
             Start your investment journey in four simple steps. Our platform makes it easy to diversify your portfolio.
           </p>
         </div>
@@ -135,20 +138,20 @@ export default function HowItWorks() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-primary-600">
+      <section className="py-20 surface-ink">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Ready to Start Investing?</h2>
-          <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
             Join thousands of investors who trust InvestPro for their investment needs.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/register">
-              <Button size="lg" className="w-full sm:w-auto bg-white text-primary-700 hover:bg-gray-100">
+              <Button size="lg" className="w-full sm:w-auto">
                 Create Account
               </Button>
             </Link>
             <Link to="/projects">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto border-white text-white hover:bg-white/10">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto bg-transparent border-primary-400/60 text-primary-100 hover:bg-primary-400/10 hover:text-white">
                 Browse Projects
               </Button>
             </Link>

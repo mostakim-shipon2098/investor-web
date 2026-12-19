@@ -3,20 +3,34 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Hind Siliguri", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Hind Siliguri", Georgia, serif;
 
-  /* Brand palette */
-  --color-primary-50: #f0f9ff;
-  --color-primary-100: #e0f2fe;
-  --color-primary-200: #bae6fd;
-  --color-primary-300: #7dd3fc;
-  --color-primary-400: #38bdf8;
-  --color-primary-500: #0ea5e9;
-  --color-primary-600: #0284c7;
-  --color-primary-700: #0369a1;
-  --color-primary-800: #075985;
-  --color-primary-900: #0c4a6e;
-  --color-primary-950: #082f49;
+  /* Brand gold, sampled from the Abdul Qadir Investments logo (bronze -> champagne) */
+  --color-primary-50: #fbf6e7;
+  --color-primary-100: #f5ebcc;
+  --color-primary-200: #ecd9a0;
+  --color-primary-300: #e0c277;
+  --color-primary-400: #d1a94d;
+  --color-primary-500: #b98f35;
+  --color-primary-600: #8f6a1f;
+  --color-primary-700: #745519;
+  --color-primary-800: #5a4216;
+  --color-primary-900: #40300f;
+  --color-primary-950: #251a07;
+
+  /* Neutral charcoal ramp (logo background) replacing the default blue-tinted grays */
+  --color-gray-50: #f7f6f3;
+  --color-gray-100: #eeede9;
+  --color-gray-200: #e2e0da;
+  --color-gray-300: #cfccc4;
+  --color-gray-400: #a5a29a;
+  --color-gray-500: #6f6c66;
+  --color-gray-600: #55524d;
+  --color-gray-700: #3d3b37;
+  --color-gray-800: #272624;
+  --color-gray-900: #181716;
+  --color-gray-950: #0d0d0c;
 
   /* Semantic palettes */
   --color-success-50: #f0fdf4;
@@ -31,17 +45,17 @@
   --color-success-900: #14532d;
   --color-success-950: #052e16;
 
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde68a;
-  --color-warning-300: #fcd34d;
-  --color-warning-400: #fbbf24;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
-  --color-warning-700: #b45309;
-  --color-warning-800: #92400e;
-  --color-warning-900: #78350f;
-  --color-warning-950: #451a03;
+  --color-warning-50: #fff7ed;
+  --color-warning-100: #ffedd5;
+  --color-warning-200: #fed7aa;
+  --color-warning-300: #fdba74;
+  --color-warning-400: #fb923c;
+  --color-warning-500: #f97316;
+  --color-warning-600: #ea580c;
+  --color-warning-700: #c2410c;
+  --color-warning-800: #9a3412;
+  --color-warning-900: #7c2d12;
+  --color-warning-950: #431407;
 
   --color-danger-50: #fef2f2;
   --color-danger-100: #fee2e2;
@@ -57,46 +71,46 @@
 }
 
 :root {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(222.2 84% 4.9%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222.2 84% 4.9%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(222.2 84% 4.9%);
-  --primary-foreground: hsl(210 40% 98%);
-  --secondary: hsl(210 40% 96.1%);
-  --secondary-foreground: hsl(222.2 47.4% 11.2%);
-  --muted: hsl(210 40% 96.1%);
-  --muted-foreground: hsl(215.4 16.3% 46.9%);
-  --accent: hsl(210 40% 96.1%);
-  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  --background: #fbfaf7;
+  --foreground: #181716;
+  --card: #ffffff;
+  --card-foreground: #181716;
+  --popover: #ffffff;
+  --popover-foreground: #181716;
+  --primary-foreground: #181716;
+  --secondary: #efede8;
+  --secondary-foreground: #272624;
+  --muted: #efede8;
+  --muted-foreground: #6f6c66;
+  --accent: #f5ecd2;
+  --accent-foreground: #181716;
   --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(210 40% 98%);
-  --border: hsl(214.3 31.8% 91.4%);
-  --input: hsl(214.3 31.8% 91.4%);
-  --ring: hsl(222.2 84% 4.9%);
+  --destructive-foreground: #ffffff;
+  --border: #e2e0da;
+  --input: #d6d3cb;
+  --ring: #b98f35;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: hsl(222.2 84% 4.9%);
-  --foreground: hsl(210 40% 98%);
-  --card: hsl(222.2 84% 4.9%);
-  --card-foreground: hsl(210 40% 98%);
-  --popover: hsl(222.2 84% 4.9%);
-  --popover-foreground: hsl(210 40% 98%);
-  --primary-foreground: hsl(222.2 47.4% 11.2%);
-  --secondary: hsl(217.2 32.6% 17.5%);
-  --secondary-foreground: hsl(210 40% 98%);
-  --muted: hsl(217.2 32.6% 17.5%);
-  --muted-foreground: hsl(215 20.2% 65.1%);
-  --accent: hsl(217.2 32.6% 17.5%);
-  --accent-foreground: hsl(210 40% 98%);
+  --background: #0d0d0c;
+  --foreground: #f7f6f3;
+  --card: #181716;
+  --card-foreground: #f7f6f3;
+  --popover: #181716;
+  --popover-foreground: #f7f6f3;
+  --primary-foreground: #181716;
+  --secondary: #272624;
+  --secondary-foreground: #f7f6f3;
+  --muted: #272624;
+  --muted-foreground: #a5a29a;
+  --accent: #272624;
+  --accent-foreground: #f7f6f3;
   --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(210 40% 98%);
-  --border: hsl(217.2 32.6% 17.5%);
-  --input: hsl(217.2 32.6% 17.5%);
-  --ring: hsl(212.7 26.8% 83.9%);
+  --destructive-foreground: #f7f6f3;
+  --border: #272624;
+  --input: #272624;
+  --ring: #d1a94d;
 }
 
 @theme inline {
@@ -121,6 +135,27 @@
   --color-ring: var(--ring);
 }
 
+/* Logo-style charcoal surface with a faint gold glow, for hero bands, nav, footer and sidebars */
+@utility surface-ink {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(209, 169, 77, 0.16), transparent 55%),
+    linear-gradient(135deg, #0b0b0b 0%, #1a1a19 55%, #2b2a28 100%);
+  color: #ffffff;
+}
+
+/* Gold gradient lettering, matching the wordmark in the logo */
+@utility gold-text {
+  background-image: linear-gradient(90deg, #b98f35 0%, #e0c277 45%, #ecd9a0 70%, #c9a24a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gold gradient fill for primary actions and brand chips */
+@utility bg-gold {
+  background-image: linear-gradient(180deg, #e0c277 0%, #d1a94d 55%, #b98f35 100%);
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -128,6 +163,13 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.005em;
   }
 }
 
@@ -142,7 +184,7 @@
   }
 
   .btn-primary {
-    @apply bg-primary-600 text-white hover:bg-primary-700 h-10 py-2 px-4;
+    @apply bg-gold text-gray-950 hover:brightness-95 h-10 py-2 px-4;
   }
 
   .btn-secondary {

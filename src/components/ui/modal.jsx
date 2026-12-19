@@ -1,6 +1,6 @@
 import * as React from "react";
 import { X } from "lucide-react";
-import { cn } from "../../utils/cn";
+
 
 const Modal = ({ isOpen, onClose, title, children, footer }) => {
   if (!isOpen) return null;

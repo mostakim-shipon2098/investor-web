@@ -1,16 +1,29 @@
 import { useState } from 'react';
+
 import { Link } from 'react-router-dom';
+
 import { useQuery } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
+
 import { Input } from '../../components/ui/input';
+
 import { Select } from '../../components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from '../../components/ui/pagination';
+
 import { investmentService } from '../../services';
+
 import { INVESTMENT_STATUS, PAGINATION } from '../../constants';
-import { Search, Filter, Wallet, TrendingUp, Clock, CheckCircle, XCircle } from 'lucide-react';
+
+import { Search, Wallet } from 'lucide-react';
+import { formatCurrency } from '../../utils/format';
+
 
 export default function Investments() {
   const [page, setPage] = useState(PAGINATION.DEFAULT_PAGE);
@@ -42,15 +55,6 @@ export default function Investments() {
       cancelled: 'destructive',
     };
     return <Badge variant={variants[status] || 'default'} className="capitalize">{status?.replace('_', ' ')}</Badge>;
-  };
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (

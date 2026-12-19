@@ -1,12 +1,17 @@
 import { useState } from 'react';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { notificationService } from '../../services';
+
 import { useToast } from '../../components/ui/toast';
-import { Bell, CheckCheck, AlertCircle, CheckCircle, Info, AlertTriangle, ExternalLink, TrendingUp } from 'lucide-react';
+
+import { Bell, CheckCheck, AlertCircle, CheckCircle, Info, ExternalLink, TrendingUp } from 'lucide-react';
 
 const notificationIcons = {
   investment_submitted: Info,

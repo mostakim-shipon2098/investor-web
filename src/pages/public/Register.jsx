@@ -12,6 +12,7 @@ import { FileUpload } from '../../components/ui/file-upload';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ui/toast';
 import { Eye, EyeOff, AlertCircle, CheckCircle, IdCard } from 'lucide-react';
+import BrandMark from '../../components/BrandMark';
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2MB (stored as base64 in demo storage)
 
@@ -98,7 +99,7 @@ export default function Register() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
         <Card className="w-full max-w-md text-center">
           <CardContent className="p-8">
             <CheckCircle className="w-16 h-16 text-success-600 mx-auto mb-4" />
@@ -114,12 +115,10 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-lg">AQ</span>
-          </div>
+          <BrandMark className="mx-auto mb-4 h-14 w-14" />
           <CardTitle className="text-2xl">Create an account</CardTitle>
           <CardDescription>
             Abdul Qadir Investments — Halal and Safe

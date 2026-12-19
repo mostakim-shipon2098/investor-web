@@ -1,23 +1,21 @@
 import { useParams, Link } from 'react-router-dom';
+
 import { useQuery } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
+
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/ui/tabs';
+
 import { investmentService } from '../../services';
-import {
-  Wallet,
-  Calendar,
-  CheckCircle,
-  XCircle,
-  Clock,
-  FileText,
-  Download,
-  User,
-  DollarSign,
-  TrendingUp,
-} from 'lucide-react';
+
+import { formatCurrency } from '../../utils/format';
+
 
 export default function InvestmentDetails() {
   const { id } = useParams();
@@ -29,15 +27,6 @@ export default function InvestmentDetails() {
   });
 
   const investment = data?.data;
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const getStatusBadge = (status) => {
     const variants = {

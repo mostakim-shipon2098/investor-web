@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { Button } from '../components/ui/button';
+import BrandMark from '../components/BrandMark';
 import { useAuth } from '../contexts/AuthContext';
 import {
   LayoutDashboard,
@@ -14,7 +15,6 @@ import {
   LogOut,
   Menu,
   X,
-  Bell,
 } from 'lucide-react';
 
 const navigation = [
@@ -46,18 +46,16 @@ export default function AdminLayout() {
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-0
+          fixed inset-y-0 left-0 z-50 w-64 bg-gray-950 text-white border-r border-primary-500/20 transform transition-transform duration-200 ease-in-out lg:translate-x-0
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-gray-800">
+          <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
             <Link to="/admin" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">AQ</span>
-              </div>
-              <span className="text-xl font-bold">Abdul Qadir Admin</span>
+              <BrandMark className="h-10 w-10" />
+              <span className="font-display gold-text text-lg font-bold leading-tight">Abdul Qadir Admin</span>
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}
@@ -70,7 +68,10 @@ export default function AdminLayout() {
           {/* Navigation */}
           <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
-              const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/');
+              const isActive =
+                item.href === '/admin'
+                  ? location.pathname === '/admin'
+                  : location.pathname === item.href || location.pathname.startsWith(item.href + '/');
               return (
                 <Link
                   key={item.name}
@@ -78,8 +79,8 @@ export default function AdminLayout() {
                   className={`
                     flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors
                     ${isActive
-                      ? 'bg-gray-800 text-white'
-                      : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                      ? 'bg-primary-400/15 text-primary-200'
+                      : 'text-gray-300 hover:bg-white/5 hover:text-white'
                     }
                   `}
                   onClick={() => setSidebarOpen(false)}
@@ -92,10 +93,10 @@ export default function AdminLayout() {
           </nav>
 
           {/* User section */}
-          <div className="border-t border-gray-800 p-4">
+          <div className="border-t border-white/10 p-4">
             <div className="flex items-center mb-3">
-              <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
-                <span className="text-gray-300 font-semibold text-sm">
+              <div className="w-10 h-10 rounded-full bg-primary-400/20 flex items-center justify-center">
+                <span className="text-primary-200 font-semibold text-sm">
                   {user?.name?.charAt(0)?.toUpperCase() || 'A'}
                 </span>
               </div>
@@ -106,7 +107,7 @@ export default function AdminLayout() {
             </div>
             <Button
               variant="ghost"
-              className="w-full justify-start text-gray-300 hover:text-white hover:bg-gray-800"
+              className="w-full justify-start text-gray-300 hover:text-white hover:bg-white/10"
               onClick={logout}
             >
               <LogOut className="w-4 h-4 mr-2" />
@@ -129,12 +130,6 @@ export default function AdminLayout() {
             </button>
             <div className="flex-1" />
             <div className="flex items-center space-x-4">
-              <Link to="/admin/notifications">
-                <Button variant="ghost" size="icon" className="relative">
-                  <Bell className="w-5 h-5" />
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-danger-500 rounded-full" />
-                </Button>
-              </Link>
               <Link to="/">
                 <Button variant="ghost" size="sm">View Site</Button>
               </Link>

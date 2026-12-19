@@ -1,19 +1,35 @@
 import { useState } from 'react';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
+
 import { Input } from '../../components/ui/input';
+
 import { Select } from '../../components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from '../../components/ui/pagination';
+
 import { Modal } from '../../components/ui/modal';
+
 import { Label } from '../../components/ui/label';
+
 import { Textarea } from '../../components/ui/textarea';
+
 import { adminService } from '../../services';
+
 import { INVESTMENT_STATUS, PAGINATION } from '../../constants';
+
 import { useToast } from '../../components/ui/toast';
-import { Search, Filter, Wallet, Eye, CheckCircle, XCircle, AlertCircle, MoreVertical } from 'lucide-react';
+
+import { Search, Wallet, CheckCircle, XCircle } from 'lucide-react';
+import { formatCurrency } from '../../utils/format';
+
 
 export default function AdminInvestments() {
   const [page, setPage] = useState(PAGINATION.DEFAULT_PAGE);
@@ -94,15 +110,6 @@ export default function AdminInvestments() {
       }
       rejectMutation.mutate({ id: selectedInvestment._id, reason: rejectionReason });
     }
-  };
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
   };
 
   return (

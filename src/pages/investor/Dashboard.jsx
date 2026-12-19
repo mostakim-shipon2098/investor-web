@@ -1,21 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { Link } from 'react-router-dom';
+
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
 import { Button } from '../../components/ui/button';
+
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { investmentService } from '../../services';
+
 import { useAuth } from '../../contexts/AuthContext';
-import {
-  Wallet,
-  TrendingUp,
-  Briefcase,
-  Users,
-  ArrowUpRight,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+
+import { Wallet, TrendingUp, Briefcase, Users } from 'lucide-react';
+import { formatCurrency } from '../../utils/format';
+
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -27,15 +28,6 @@ export default function Dashboard() {
 
   const investments = data?.data?.investments || [];
   const stats = data?.data?.stats || {};
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const getStatusBadge = (status) => {
     const variants = {

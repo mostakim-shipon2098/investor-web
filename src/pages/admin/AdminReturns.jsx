@@ -1,14 +1,23 @@
 import { useState } from 'react';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+
+import { Card, CardContent } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
+
 import { Skeleton } from '../../components/ui/skeleton';
+
 import { Modal } from '../../components/ui/modal';
+
 import { adminService } from '../../services';
+
 import { useToast } from '../../components/ui/toast';
-import { TrendingUp, DollarSign, Eye, CheckCircle, AlertCircle } from 'lucide-react';
+
+import { TrendingUp, CheckCircle } from 'lucide-react';
+import { formatCurrency } from '../../utils/format';
+
 
 export default function AdminReturns() {
   const [selectedReturn, setSelectedReturn] = useState(null);
@@ -34,15 +43,6 @@ export default function AdminReturns() {
   });
 
   const returns = data?.data?.returns || [];
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const getStatusBadge = (status) => {
     const variants = {
